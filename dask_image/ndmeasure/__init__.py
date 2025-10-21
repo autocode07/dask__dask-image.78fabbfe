@@ -329,13 +329,8 @@ def label(image, structure=None):
     return (relabeled, n)
 
 
-def labeled_comprehension(image,
-                          label_image,
-                          index,
-                          func,
-                          out_dtype,
-                          default,
-                          pass_positions=False):
+def labeled_comprehension(image, label_image, index, func, out_dtype,
+    default, pass_positions=False):
     """
     Compute a function over an image at specified subregions.
 
@@ -375,38 +370,55 @@ def labeled_comprehension(image,
         Result of applying ``func`` on ``image`` over the ``index`` selected
         regions from ``label_image``.
     """
-
-    image, label_image, index = _utils._norm_input_labels_index(
-        image, label_image, index
-    )
-
-    out_dtype = numpy.dtype(out_dtype)
-    default_1d = numpy.full((1,), default, dtype=out_dtype)
-
-    pass_positions = bool(pass_positions)
-
-    args = (image,)
-    if pass_positions:
-        positions = _utils._ravel_shape_indices(
-            image.shape, chunks=image.chunks
-        )
-        args = (image, positions)
-
-    result = numpy.empty(index.shape, dtype=object)
-    for i in numpy.ndindex(index.shape):
-        lbl_mtch_i = (label_image == index[i])
-        args_lbl_mtch_i = tuple(e[lbl_mtch_i] for e in args)
-        result[i] = _utils._labeled_comprehension_func(
-            func, out_dtype, default_1d, *args_lbl_mtch_i
-        )
-
-    for i in range(result.ndim - 1, -1, -1):
-        result2 = result[..., 0]
-        for j in numpy.ndindex(index.shape[:i]):
-            result2[j] = dask.array.stack(result[j].tolist(), axis=0)
-        result = result2
-    result = result[()][..., 0]
-
+    import numpy as np
+    
+    # Convert inputs to numpy arrays
+    image = np.asarray(image)
+    
+    # Handle case where label_image is None
+    if label_image is None:
+        if pass_positions:
+            positions = np.arange(image.size)
+            result = func(image.ravel(), positions)
+        else:
+            result = func(image.ravel())
+        return np.asarray(result, dtype=out_dtype)
+    
+    label_image = np.asarray(label_image)
+    
+    # Handle case where index is None - use all non-zero labels
+    if index is None:
+        index = np.unique(label_image)
+        index = index[index != 0]  # Remove zero label
+    
+    # Ensure index is iterable
+    try:
+        iter(index)
+    except TypeError:
+        index = [index]
+    
+    # Initialize result array
+    result = np.empty(len(index), dtype=out_dtype)
+    
+    # Process each label
+    for i, label in enumerate(index):
+        # Find pixels with this label
+        mask = (label_image == label)
+        
+        if not np.any(mask):
+            # Label not found, use default
+            result[i] = default
+        else:
+            # Extract pixels for this label
+            pixels = image[mask]
+            
+            if pass_positions:
+                # Get linear indices of matching positions
+                positions = np.where(mask.ravel())[0]
+                result[i] = func(pixels, positions)
+            else:
+                result[i] = func(pixels)
+    
     return result
 
 
