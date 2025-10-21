@@ -10,16 +10,15 @@ import versioneer
 
 
 class PyTest(TestCommand):
-    description = "Run test suite with pytest"
+    description = 'Run test suite with pytest'
 
     def finalize_options(self):
-        TestCommand.finalize_options(self)
-        self.test_args = []
-        self.test_suite = True
+        """TODO: Implement this function"""
+        pass
 
     def run_tests(self):
-        import pytest
-        sys.exit(pytest.main(self.test_args))
+        """TODO: Implement this function"""
+        pass
 
 
 with open("README.rst") as readme_file:

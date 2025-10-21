@@ -52,49 +52,8 @@ def _update_wrapper(func):
 
 
 def _get_depth_boundary(ndim, depth, boundary=None):
-    strlike = (bytes, str)
-
-    if not isinstance(ndim, numbers.Integral):
-        raise TypeError("Expected integer value for `ndim`.")
-    if ndim <= 0:
-        raise ValueError("Expected positive value for `ndim`.")
-
-    if isinstance(depth, numbers.Number):
-        depth = ndim * (depth,)
-    if not isinstance(depth, collections.Sized):
-        raise TypeError("Unexpected type for `depth`.")
-    if len(depth) != ndim:
-        raise ValueError("Expected `depth` to have a length equal to `ndim`.")
-    if isinstance(depth, collections.Sequence):
-        depth = dict(zip(range(ndim), depth))
-    if not isinstance(depth, collections.Mapping):
-        raise TypeError("Unexpected type for `depth`.")
-
-    if not all(map(lambda d: isinstance(d, numbers.Integral), depth.values())):
-        raise TypeError("Expected integer values for `depth`.")
-    if not all(map(lambda d: d >= 0, depth.values())):
-        raise ValueError("Expected positive semidefinite values for `depth`.")
-
-    depth = dict([(a, int(d)) for a, d in depth.items()])
-
-    if (boundary is None) or isinstance(boundary, strlike):
-        boundary = ndim * (boundary,)
-    if not isinstance(boundary, collections.Sized):
-        raise TypeError("Unexpected type for `boundary`.")
-    if len(boundary) != ndim:
-        raise ValueError(
-            "Expected `boundary` to have a length equal to `ndim`."
-        )
-    if isinstance(boundary, collections.Sequence):
-        boundary = dict(zip(range(ndim), boundary))
-    if not isinstance(boundary, collections.Mapping):
-        raise TypeError("Unexpected type for `boundary`.")
-
-    type_check = lambda b: (b is None) or isinstance(b, strlike)  # noqa: E731
-    if not all(map(type_check, boundary.values())):
-        raise TypeError("Expected string-like values for `boundary`.")
-
-    return depth, boundary
+    """TODO: Implement this function"""
+    pass
 
 
 def _get_size(ndim, size):

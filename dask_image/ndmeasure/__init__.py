@@ -206,12 +206,7 @@ def extrema(image, label_image=None, index=None):
     return result
 
 
-def histogram(image,
-              min,
-              max,
-              bins,
-              label_image=None,
-              index=None):
+def histogram(image, min, max, bins, label_image=None, index=None):
     """
     Find the histogram over an image at specified subregions.
 
@@ -244,20 +239,8 @@ def histogram(image,
         Histogram of ``image`` over the ``index`` selected regions from
         ``label_image``.
     """
-
-    image, label_image, index = _utils._norm_input_labels_index(
-        image, label_image, index
-    )
-    min = int(min)
-    max = int(max)
-    bins = int(bins)
-
-    func = functools.partial(_utils._histogram, min=min, max=max, bins=bins)
-    result = labeled_comprehension(
-        image, label_image, index, func, object, None
-    )
-
-    return result
+    """TODO: Implement this function"""
+    pass
 
 
 def label(image, structure=None):
@@ -329,13 +312,8 @@ def label(image, structure=None):
     return (relabeled, n)
 
 
-def labeled_comprehension(image,
-                          label_image,
-                          index,
-                          func,
-                          out_dtype,
-                          default,
-                          pass_positions=False):
+def labeled_comprehension(image, label_image, index, func, out_dtype,
+    default, pass_positions=False):
     """
     Compute a function over an image at specified subregions.
 
@@ -375,39 +353,8 @@ def labeled_comprehension(image,
         Result of applying ``func`` on ``image`` over the ``index`` selected
         regions from ``label_image``.
     """
-
-    image, label_image, index = _utils._norm_input_labels_index(
-        image, label_image, index
-    )
-
-    out_dtype = numpy.dtype(out_dtype)
-    default_1d = numpy.full((1,), default, dtype=out_dtype)
-
-    pass_positions = bool(pass_positions)
-
-    args = (image,)
-    if pass_positions:
-        positions = _utils._ravel_shape_indices(
-            image.shape, chunks=image.chunks
-        )
-        args = (image, positions)
-
-    result = numpy.empty(index.shape, dtype=object)
-    for i in numpy.ndindex(index.shape):
-        lbl_mtch_i = (label_image == index[i])
-        args_lbl_mtch_i = tuple(e[lbl_mtch_i] for e in args)
-        result[i] = _utils._labeled_comprehension_func(
-            func, out_dtype, default_1d, *args_lbl_mtch_i
-        )
-
-    for i in range(result.ndim - 1, -1, -1):
-        result2 = result[..., 0]
-        for j in numpy.ndindex(index.shape[:i]):
-            result2[j] = dask.array.stack(result[j].tolist(), axis=0)
-        result = result2
-    result = result[()][..., 0]
-
-    return result
+    """TODO: Implement this function"""
+    pass
 
 
 def maximum(image, label_image=None, index=None):

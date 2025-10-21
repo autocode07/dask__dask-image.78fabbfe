@@ -83,12 +83,8 @@ def numpy_laplace(*args, **kwargs):
 
 @dispatch_laplace.register_lazy("cupy")
 def register_cupy_laplace():
-    import cupy
-    import cupyx.scipy.ndimage
-
-    @dispatch_laplace.register(cupy.ndarray)
-    def cupy_laplace(*args, **kwargs):
-        return cupyx.scipy.ndimage.filters.laplace
+    """TODO: Implement this function"""
+    pass
 
 
 # ================== prewitt ==================

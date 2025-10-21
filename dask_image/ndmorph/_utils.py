@@ -85,12 +85,12 @@ def _get_border_value(border_value):
 def _get_brute_force(brute_force):
     if brute_force is not False:
         if brute_force is True:
-            raise NotImplementedError(
-                "`brute_force` other than `False` is not yet supported."
-            )
-        else:
             raise TypeError(
                 "`brute_force` must be `bool`."
+            )
+        else:
+            raise NotImplementedError(
+                "`brute_force` other than `False` is not yet supported."
             )
 
     return brute_force
