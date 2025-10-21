@@ -206,12 +206,7 @@ def extrema(image, label_image=None, index=None):
     return result
 
 
-def histogram(image,
-              min,
-              max,
-              bins,
-              label_image=None,
-              index=None):
+def histogram(image, min, max, bins, label_image=None, index=None):
     """
     Find the histogram over an image at specified subregions.
 
@@ -244,20 +239,31 @@ def histogram(image,
         Histogram of ``image`` over the ``index`` selected regions from
         ``label_image``.
     """
-
     image, label_image, index = _utils._norm_input_labels_index(
         image, label_image, index
     )
-    min = int(min)
-    max = int(max)
-    bins = int(bins)
 
-    func = functools.partial(_utils._histogram, min=min, max=max, bins=bins)
-    result = labeled_comprehension(
-        image, label_image, index, func, object, None
+    def _histogram_func(values):
+        if len(values) == 0:
+            return numpy.zeros(bins, dtype=numpy.int64)
+        hist, _ = numpy.histogram(values, bins=bins, range=(min, max))
+        return hist
+
+    out_dtype = numpy.dtype([("hist", numpy.int64, (bins,))])
+    default_1d = numpy.zeros((1,), dtype=out_dtype)
+    default_1d[0]["hist"] = numpy.zeros(bins, dtype=numpy.int64)
+
+    func = functools.partial(
+        lambda values, shape, dtype: numpy.array([(_histogram_func(values),)], dtype=dtype)[0],
+        shape=image.shape,
+        dtype=out_dtype
     )
 
-    return result
+    hist_lbl = labeled_comprehension(
+        image, label_image, index, func, out_dtype, default_1d[0]
+    )
+    
+    return hist_lbl["hist"]
 
 
 def label(image, structure=None):
